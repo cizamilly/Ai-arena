@@ -621,14 +621,14 @@ menu();
  const css=document.createElement('style');
  css.textContent=`
  .parvis-brand{position:relative;display:flex;align-items:center;gap:10px}
- .parvis-brand .theme-switch{margin-left:auto}
+ .parvis-brand .theme-switch{margin-left:auto}.parvis-brand .pv-nav-icon:first-child{order:-1}.parvis-brand .pv-nav-icon:last-child{margin-left:0}
  .pv-nav-icon{width:42px;height:42px;min-width:42px;padding:9px;margin:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:12px;color:var(--ink)}
  .pv-nav-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .pv-nav-icon[hidden]{display:none}
  .focus-explore,.focus-nav{display:none!important}
  #app>button:first-child[data-pv-legacy]{display:none}
  .pv-shade{position:fixed;inset:0;background:#0008;z-index:1000;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
- .pv-drawer{position:fixed;right:0;top:0;bottom:0;width:min(340px,86vw);z-index:1001;background:var(--surface);border-left:1px solid var(--line);padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));overflow:auto;transform:translateX(102%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+ .pv-drawer{position:fixed;left:0;top:0;bottom:0;width:min(340px,86vw);z-index:1001;background:var(--surface);border-right:1px solid var(--line);padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));overflow:auto;transform:translateX(-102%);visibility:hidden;transition:transform .28s cubic-bezier(.22,.61,.36,1),visibility .28s}
  .pv-drawer.open{transform:translateX(0);visibility:visible}.pv-shade.open{opacity:1;visibility:visible}
  .pv-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
  .pv-drawer-head h2{margin:0}.pv-drawer .pv-link{display:block;width:100%;text-align:left;margin:0 0 7px;padding:13px 12px;border:0;background:transparent}
@@ -640,7 +640,7 @@ menu();
  const icon=(path,label)=>{const b=document.createElement('button');b.type='button';b.className='pv-nav-icon';b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';return b};
  const back=icon('<path d="m15 5-7 7 7 7"/>','Previous screen');
  const hamburger=icon('<path d="M4 6h16M4 12h16M4 18h16"/>','Open navigation');
- header.prepend(back);header.append(hamburger);hamburger.setAttribute('aria-expanded','false');
+ header.prepend(hamburger);header.append(back);hamburger.setAttribute('aria-expanded','false');
  const shade=document.createElement('div');shade.className='pv-shade';
  const drawer=document.createElement('aside');drawer.className='pv-drawer';drawer.id='pv-drawer';drawer.setAttribute('aria-label','Navigation');drawer.inert=true;hamburger.setAttribute('aria-controls',drawer.id);
  const dh=document.createElement('div');dh.className='pv-drawer-head';dh.innerHTML='<h2>Parvis</h2>';const close=icon('<path d="m6 6 12 12M18 6 6 18"/>','Close navigation');dh.append(close);drawer.append(dh);
