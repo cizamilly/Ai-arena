@@ -629,6 +629,17 @@ menu();
  #app>button:first-child[data-pv-legacy]{display:none}
  .pv-shade{position:fixed;inset:0;background:#0008;z-index:1000;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
  .pv-drawer{position:fixed;left:0;top:0;bottom:0;width:min(340px,86vw);z-index:1001;background:var(--surface);border-right:1px solid var(--line);padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));overflow:auto;transform:translateX(-102%);visibility:hidden;transition:transform .28s cubic-bezier(.22,.61,.36,1),visibility .28s}
+ .parvis-brand .parvis-symbol,[data-theme="dark"] .parvis-brand .parvis-symbol{background:none;border:0;box-shadow:none;border-radius:0}.parvis-brand .parvis-symbol svg{width:34px}
+ .pv-drawer{color-scheme:dark;background:linear-gradient(155deg,#202638 0%,#141a24 55%,#10151e 100%);color:#e5e9f4;border-right:1px solid #42495d;box-shadow:12px 0 45px #0005}
+ .pv-drawer .pv-drawer-head{padding:12px 6px 18px;border-bottom:1px solid #41495c;margin-bottom:16px}
+ .pv-drawer .pv-drawer-head h2{color:#c8b9f2;font-size:27px;letter-spacing:-.05em}.pv-drawer .pv-nav-icon{color:#b9c4d9}
+ .pv-drawer .pv-section-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a3aec6;margin:18px 10px 8px;font-weight:700}
+ .pv-drawer button.pv-link{display:flex;align-items:center;gap:12px;background:transparent!important;color:#e4e9f5!important;border:1px solid transparent;box-shadow:none;text-shadow:none;padding:10px 8px;min-height:56px}
+ .pv-drawer button.pv-link:hover,.pv-drawer button.pv-link:focus-visible{background:#293347!important;border-color:#48536c}
+ .pv-link .pv-glyph{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;background:#34344e;color:#c9b9ff}
+ .pv-link:nth-of-type(3n) .pv-glyph{background:#213d40;color:#83d8c7}.pv-link:nth-of-type(3n+1) .pv-glyph{background:#283b55;color:#a9c8f7}
+ .pv-glyph svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ .pv-link .pv-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.pv-link .pv-copy strong{font-size:15px;font-weight:600;color:#e4e9f5}.pv-link .pv-copy small{font-size:11px;color:#aab8d0;line-height:1.3}.pv-link .pv-arrow{color:#8190aa;font-size:20px}
  .pv-drawer.open{transform:translateX(0);visibility:visible}.pv-shade.open{opacity:1;visibility:visible}
  .pv-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
  .pv-drawer-head h2{margin:0}.pv-drawer .pv-link{display:block;width:100%;text-align:left;margin:0 0 7px;padding:13px 12px;border:0;background:transparent}
@@ -685,7 +696,8 @@ menu();
  openShortNotes=wrap(openShortNotes);openMemory=wrap(openMemory);openDaily=wrap(openDaily);beginSprint=wrap(beginSprint);beginMemory=wrap(beginMemory);beginNewMemory=wrap(beginNewMemory);beginDaily=wrap(beginDaily);
  detective=wrap(detective,i=>i===0);connect=wrap(connect,i=>i===0);mix=wrap(mix);lab=wrap(lab,reset=>!!reset);networkLab=wrap(networkLab,reset=>!!reset);
  wsOpen=wrap(wsOpen);wsStartLesson=wrap(wsStartLesson);wsStartDrill=wrap(wsStartDrill);wsStartTopicDrill=wrap(wsStartTopicDrill);wsStartGuide=wrap(wsStartGuide);
- links.forEach(([label,action])=>{const b=document.createElement('button');b.className='pv-link';b.textContent=label;b.onclick=()=>{toggle(false);action()};drawer.append(b)});
+ const pvDetails=[['Your daily starting point','M3 10 12 3l9 7v10H3z M9 20v-7h6v7'],['Build your foundations','M4 5h16v4H4z M4 11h16v4H4z M4 17h16v4H4z'],['Recall and reinforce','M6 8h12l3 10-5-2H8l-5 2z M7 11v4 M5 13h4 M16 12h.1 M19 14h.1'],['Work through difficult ideas','M14 5a5 5 0 0 0-6 6L3 16l5 5 5-5a5 5 0 0 0 6-6l-4 3-4-4z'],['Your reference library','M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3z M12 6v16'],['Experiment with models','M9 3h6 M10 3v7L4 20h16l-6-10V3 M7 15h10'],['Ideas worth remembering','M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5'],['Protect your progress','M3 4h18v5H3z M5 9v12h14V9 M10 13h4']];
+ links.forEach(([label,action],i)=>{if([0,3,7].includes(i)){const h=document.createElement('div');h.className='pv-section-label';h.textContent={0:'Study',3:'Explore',7:'Your data'}[i];drawer.append(h)}const b=document.createElement('button');b.className='pv-link';b.innerHTML='<span class="pv-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+pvDetails[i][1]+'"/></svg></span><span class="pv-copy"><strong>'+label+'</strong><small>'+pvDetails[i][0]+'</small></span><span class="pv-arrow" aria-hidden="true">›</span>';b.onclick=()=>{toggle(false);action()};drawer.append(b)});
  let touch=null,lastPop=0;window.addEventListener('popstate',()=>{lastPop=Date.now()});
  document.addEventListener('touchstart',e=>{const t=e.touches[0];touch=e.touches.length===1&&t.clientX<=26&&!e.target.closest('input,textarea,select')?{x:t.clientX,y:t.clientY}:null},{passive:true});
  document.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;if(dx>75&&Math.abs(dy)<55&&position>0){const old=position;setTimeout(()=>{if(position===old&&Date.now()-lastPop>350)previous()},180)}},{passive:true});
