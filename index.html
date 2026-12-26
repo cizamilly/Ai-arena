@@ -621,7 +621,7 @@ menu();
  const css=document.createElement('style');
  css.textContent=`
  .parvis-brand{position:relative;display:flex;align-items:center;gap:10px}
- .parvis-brand .theme-switch{margin-left:auto}.parvis-brand .pv-nav-icon:first-child{order:-1}.parvis-brand .pv-nav-icon:last-child{margin-left:0}
+ .parvis-brand .theme-switch{margin-left:0;order:1}.parvis-brand .pv-nav-icon:first-child{order:-2}.parvis-brand .pv-nav-icon:last-child{order:-1;margin-left:0}.parvis-brand .parvis-symbol{order:2;margin-left:auto;flex-shrink:0}.parvis-brand>div:has(h1){order:3}.parvis-brand h1{font-size:clamp(23px,6vw,32px);margin:0}.parvis-brand .parvis-symbol{width:34px;height:34px}.parvis-brand .theme-switch{margin-right:8px}.parvis-brand .theme-switch #themeLabel{display:none}
  .pv-nav-icon{width:42px;height:42px;min-width:42px;padding:9px;margin:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:12px;color:var(--ink)}
  .pv-nav-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .pv-nav-icon[hidden]{display:none}
