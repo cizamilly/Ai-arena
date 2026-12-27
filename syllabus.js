@@ -36,7 +36,8 @@ function syllabusRow(row){
  else if(appDone)detail.push('<div class="sy-result"><span>App level passed · exact grade not saved</span></div>');
  if(!t&&!local&&!appDone&&n<=21)detail.push('<div class="sy-result"><span>Historical grade not verified</span></div>');
  if(n===22&&!t)detail.push('<div class="sy-result"><span>Lesson taught · tutor assessment pending</span></div>');
- if(t&&syllabusTutorPercent(n)<80)detail.push('<div class="sy-review-note">Tutor assessment below pass mark; reinforce before claiming mastery.</div>');
+ if(typeof waSyllabusNote==='function'){const workshop=waSyllabusNote(n);if(workshop)detail.push(workshop)}
+ if(t&&syllabusTutorPercent(n)<80)detail.push('<div class="sy-review-note">'+(typeof waTopic==='function'&&waTopic(wsKeyForLevel(n))?.clearedAt?'Original tutor grade retained. Workshop reinforcement cleared.':'Tutor assessment below pass mark; reinforce before claiming mastery.')+'</div>');
  return '<article class="sy-row"><div class="sy-row-main"><span class="sy-number">'+String(n).padStart(2,'0')+'</span><div class="sy-row-title"><strong>'+esc(row.title)+'</strong><span class="sy-state '+(done?'done':state==='Review required'||deferred?'review':n===syllabusCurrent()?'active':'')+'">'+(done?'✓ ':'')+state+'</span></div>'+(available&&n<=wsUnlockIndex()+1?'<button class="sy-open" onclick="dashboardStart('+(n-1)+')" aria-label="Practise class '+n+'">→</button>':'')+'</div>'+detail.join('')+'</article>';
 }
 function syllabusMarkup(){

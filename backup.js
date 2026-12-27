@@ -3,7 +3,7 @@ const backupKeys = Object.freeze([
  'arena-passed','arena-weak','parvis-glass-theme','parvis-review-v1','parvis-daily-v1',
  'parvis-workshop-queue-v1','parvis-workshop-deferred-v1','parvis-workshop-record-v1',
  'parvis-workshop-fails-v1','parvis-workshop-notes-v1','parvis-short-note-pins-v1',
- 'parvis-short-note-personal-v1'
+ 'parvis-short-note-personal-v1','parvis-workshop-accountability-v1'
 ]);
 const backupOwn = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 const backupObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -24,6 +24,7 @@ function backupValueValid(k,raw) {
   case 'parvis-workshop-queue-v1': return Array.isArray(v)&&v.every(x=>typeof x==='string'&&(x==='gradient'||/^level-\d+$/.test(x)));
   case 'parvis-workshop-deferred-v1': return backupMap(v,(x,key)=>/^\d+$/.test(key)&&typeof x==='boolean');
   case 'parvis-workshop-record-v1': return backupMap(v,x=>backupObject(x)&&backupInt(x.attempts)&&backupInt(x.best)&&x.best<=100&&backupInt(x.last)&&x.last<=100);
+  case 'parvis-workshop-accountability-v1': return backupObject(v)&&v.version===1&&backupMap(v.tutorSeeded,x=>typeof x==='boolean')&&backupMap(v.topics,(t,key)=>(key==='gradient'||/^level-\d+$/.test(key))&&backupObject(t)&&typeof t.source==='string'&&(t.addedAt===null||typeof t.addedAt==='string'&&Number.isFinite(Date.parse(t.addedAt)))&&(t.clearedAt===null||typeof t.clearedAt==='string'&&Number.isFinite(Date.parse(t.clearedAt)))&&Array.isArray(t.attempts)&&t.attempts.every(a=>backupObject(a)&&typeof a.id==='string'&&typeof a.at==='string'&&Number.isFinite(Date.parse(a.at))&&backupInt(a.score)&&a.score<=5&&a.total===5)&&backupMap(t.weak,w=>backupObject(w)&&backupInt(w.attempts)&&backupInt(w.misses)&&w.misses<=w.attempts&&typeof w.lastWrong==='boolean'));
   case 'parvis-workshop-notes-v1': case 'parvis-short-note-personal-v1': return backupMap(v,x=>typeof x==='string');
   case 'parvis-short-note-pins-v1': return Array.isArray(v)&&v.every(x=>typeof x==='string');
   default: return false;
@@ -36,17 +37,18 @@ function backupSnapshot(storage=localStorage) {
 function backupParse(text) {
  if(typeof text!=='string'||text.length>10000000) throw Error('Choose a Parvis backup file under 10 MB.');
  let b;try{b=JSON.parse(text)}catch(e){throw Error('This is not valid backup text. Copy the entire code or choose the original JSON file.')}
- if(!backupObject(b)||b.format!=='parvis-backup'||b.version!==1||typeof b.exportedAt!=='string'||!Number.isFinite(Date.parse(b.exportedAt))||!backupObject(b.data)||Object.keys(b.data).length!==backupKeys.length||!backupKeys.every(k=>backupOwn(b.data,k)&&backupValueValid(k,b.data[k])))throw Error('This backup is incomplete, damaged or incompatible. Nothing was changed.');
+ if(!backupObject(b)||b.format!=='parvis-backup'||b.version!==1||typeof b.exportedAt!=='string'||!Number.isFinite(Date.parse(b.exportedAt))||!backupObject(b.data)||!Object.keys(b.data).every(k=>backupKeys.includes(k))||!backupKeys.every(k=>(k==='parvis-workshop-accountability-v1'&&!backupOwn(b.data,k))||(backupOwn(b.data,k)&&backupValueValid(k,b.data[k]))))throw Error('This backup is incomplete, damaged or incompatible. Nothing was changed.');
  return b;
 }
 function backupApply(b,storage=localStorage) {
  // Validate completely before any write. Keep a rollback snapshot if writing fails.
  const validated=backupParse(JSON.stringify(b)), before=backupSnapshot(storage).data;
+ const restoreKeys=backupKeys.filter(k=>backupOwn(validated.data,k));
  try {
   // Remove only Parvis keys that were absent in the backup; leave other site data alone.
-  for(const k of backupKeys) if(validated.data[k]===null) storage.removeItem(k);
-  for(const k of backupKeys) if(validated.data[k]!==null) storage.setItem(k,validated.data[k]);
-  for(const k of backupKeys) if(storage.getItem(k)!==validated.data[k]) throw Error('Storage verification failed.');
+  for(const k of restoreKeys) if(validated.data[k]===null) storage.removeItem(k);
+  for(const k of restoreKeys) if(validated.data[k]!==null) storage.setItem(k,validated.data[k]);
+  for(const k of restoreKeys) if(storage.getItem(k)!==validated.data[k]) throw Error('Storage verification failed.');
  } catch(e) {
   // Remove changed keys first to free space, then restore original values.
   try{
@@ -66,7 +68,7 @@ function backupStatus(text){const el=document.getElementById('backupStatus');if(
 function backupSummary(b){
  const raw=b.data['arena-passed'],review=b.data['parvis-review-v1'],notes=b.data['parvis-short-note-personal-v1'];
  const number=v=>{try{return v?Object.keys(JSON.parse(v)).length:0}catch(e){return 0}};
- return 'Saved '+new Date(b.exportedAt).toLocaleString()+' · Level marker: '+(raw===null?'not saved':raw)+' · '+number(review)+' reviewed questions · '+number(notes)+' personal Short Notes.';
+ return 'Saved '+new Date(b.exportedAt).toLocaleString()+' · Level marker: '+(raw===null?'not saved':raw)+' · '+number(review)+' reviewed questions · '+number(notes)+' personal Short Notes.'+(backupOwn(b.data,'parvis-workshop-accountability-v1')?' Includes Workshop accountability history.':' Older backup: existing Workshop accountability history will be kept.');
 }
 function openBackup(){
  stopChallengeTimer();backupPending=null;backupExportText='';
