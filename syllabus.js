@@ -3,7 +3,8 @@
    Only submitted tutor assessments belong in tutorScores. Never infer a grade. */
 const syllabusTutorScores = Object.freeze({
   20:{score:2,total:5,date:"2026-12-23"},
-  21:{score:5,total:5,date:"2026-12-25"}
+  21:{score:5,total:5,date:"2026-12-25"},
+  22:{score:5,total:5,date:"2026-12-27"}
 });
 const syllabusReviews = Object.freeze([
   {title:"Gradient mastery",score:3,total:5,date:"2026-12-20",note:"Revisit gradients and the chain rule (Classes 12 and 17)."},
