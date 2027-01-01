@@ -42,6 +42,22 @@ function waInit(){
    }
    waState.tutorSeeded[repairKey]=true;
  }
+ // Record the two completed oral tutor mastery assessments once.
+ const oralKey='class23-oral-mastery-2027-01-01';
+ if(!waState.tutorSeeded[oralKey]){
+   const key='level-23', at='2027-01-01';
+   if(!waTopic(key))waState.topics[key]=waNewTopic('Tutor assessment 3/5',at);
+   const t=waTopic(key);
+   for(const [id,score] of [['oral-class23-20270101-1',3],['oral-class23-20270101-2',5]]){
+     if(!t.attempts.some(a=>a.id===id))t.attempts.push({id,at,score,total:5,source:'Oral tutor assessment'});
+   }
+   if(!(t.source==='Reopened for reinforcement'&&t.addedAt&&Date.parse(t.addedAt)>Date.parse('2027-01-01T23:59:59Z'))){
+     t.clearedAt=t.clearedAt||at;delete t.restoredClear;
+     wsQueue=wsQueue.filter(k=>k!==key);
+     wsFailures[23]=0;writeStore('parvis-workshop-fails-v1',wsFailures);
+   }
+   waState.tutorSeeded[oralKey]=true;
+ }
  wsQueue=[...new Set(wsQueue)].filter(waValidKey);waSave();
 }
 function waAddTopic(key,source='Added manually'){
