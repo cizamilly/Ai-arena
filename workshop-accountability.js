@@ -26,6 +26,7 @@ function waInit(){
    if(r.total>0&&r.score/r.total<.8&&waValidKey(key)&&!waState.tutorSeeded[seed]){
      if(!waTopic(key)){waState.topics[key]=waNewTopic('Tutor assessment '+r.score+'/'+r.total,r.date);wsQueue.push(key)}
      else if(!waTopic(key).clearedAt&&!wsQueue.includes(key))wsQueue.push(key);
+     if(Number(n)===23){const t=waTopic(key);for(const q of Q.filter(q=>q[0]===23).slice(0,2)){if(!t.weak[waQId(q)])waMarkWeak(t,waQId(q),false)}}
      waState.tutorSeeded[seed]=true;
    }
  }
@@ -77,7 +78,7 @@ function waTopicBank(key){
    for(const q of Q.filter(q=>q[0]===12||q[0]===17))bank.push(make(q[1],q[2],q[3],q[4]||'Review the corresponding lesson.',q[0]===12?'backprop':'update',q));
    return bank;
  }
- const n=Number(key.slice(6));return Q.filter(q=>q[0]===n).map(q=>make(q[1],q[2],q[3],q[4]||vaultNotes[n-1]?.[1]||'Review the corresponding lesson.',key,q));
+ const n=Number(key.slice(6));return Q.filter(q=>q[0]===n).map((q,i)=>make(q[1],q[2],q[3],q[4]||vaultNotes[n-1]?.[1]||'Review the corresponding lesson.',n===23?["epoch","count","count","epoch","process","count","epoch","process","count","process","epoch"][i]||key:key,q));
 }
 function waQuestionPriority(q,t){
  const h=t?.weak?.[q.id],r=q.source?reviewBook[questionKey(q.source)]:null;
@@ -87,6 +88,7 @@ function waSelectQuestions(key){
  const t=waTopic(key),bank=shuffle(waTopicBank(key)).sort((a,b)=>waQuestionPriority(b,t)-waQuestionPriority(a,t)),out=[],ids=new Set();
  const add=q=>{if(q&&!ids.has(q.id)&&out.length<5){ids.add(q.id);out.push(q)}};
  if(key==='gradient'){for(const group of ['rate','loss','chain','update','backprop'])add(bank.find(q=>q.group===group))}
+ if(key==='level-23'){for(const group of ['epoch','count','epoch','count','process'])add(bank.find(q=>q.group===group&&!ids.has(q.id)))}
  for(const q of bank)add(q);
  return shuffle(out);
 }
