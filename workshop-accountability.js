@@ -30,12 +30,24 @@ function waInit(){
      waState.tutorSeeded[seed]=true;
    }
  }
+ // Owner confirmed that both previous Workshop topics had already been cleared.
+ // Restore status once; never invent an assessment attempt or mark Class 23 complete.
+ const repairKey='restore-confirmed-pre-class23-2027-01-01';
+ if(!waState.tutorSeeded[repairKey]){
+   for(const key of ['gradient','level-20']){
+     const t=waTopic(key);if(!t||t.clearedAt)continue;
+     if(t.source==='Reopened for reinforcement'&&t.addedAt&&Date.parse(t.addedAt)>=Date.parse('2026-12-31T00:00:00Z'))continue;
+     t.clearedAt=new Date().toISOString();t.restoredClear=true;
+     wsQueue=wsQueue.filter(k=>k!==key);
+   }
+   waState.tutorSeeded[repairKey]=true;
+ }
  wsQueue=[...new Set(wsQueue)].filter(waValidKey);waSave();
 }
 function waAddTopic(key,source='Added manually'){
  if(!waValidKey(key))return false;
  if(!waTopic(key))waState.topics[key]=waNewTopic(source,new Date().toISOString());
- else if(waTopic(key).clearedAt){const t=waTopic(key);t.clearedAt=null;t.source=source;t.addedAt=new Date().toISOString();}
+ else if(waTopic(key).clearedAt){const t=waTopic(key);t.clearedAt=null;delete t.restoredClear;t.source=source;t.addedAt=new Date().toISOString();}
  if(!wsQueue.includes(key))wsQueue.push(key);
  waSave();return true;
 }
@@ -58,7 +70,7 @@ function waTopicCard(key,i){
 }
 function waArchiveCard(key){
  const t=waTopic(key),history=t.attempts.map(a=>'<div class="wa-history-line"><span>'+esc(waShortDate(a.at))+'</span><strong>'+a.score+'/5 · '+(a.score===5?'Passed':'Retry')+'</strong></div>').join('');
- return '<details class="wa-archive-card"><summary><span><strong>'+esc(wsTitle(key))+'</strong><small>Cleared '+esc(waShortDate(t.clearedAt))+' · '+t.attempts.length+' mastery attempt'+(t.attempts.length===1?'':'s')+'</small></span><span class="wa-status wa-done">✓ Cleared</span></summary><div class="wa-history">'+history+'</div><button class="wa-reopen" onclick="waReopen(\''+key+'\')">Return to Workshop</button></details>';
+ return '<details class="wa-archive-card"><summary><span><strong>'+esc(wsTitle(key))+'</strong><small>'+(t.restoredClear?'Previously cleared · status restored':'Cleared '+esc(waShortDate(t.clearedAt)))+' · '+t.attempts.length+' mastery attempt'+(t.attempts.length===1?'':'s')+'</small></span><span class="wa-status wa-done">✓ Cleared</span></summary><div class="wa-history">'+(t.restoredClear?'<p class="wa-subtle">Restored from your confirmation. Any saved attempts are retained; no score was invented.</p>':'')+history+'</div><button class="wa-reopen" onclick="waReopen(\''+key+'\')">Return to Workshop</button></details>';
 }
 function waReopen(key){if(waAddTopic(key,'Reopened for reinforcement'))showDashboard('workshop')}
 function waKnownLevel(n){return n<=Math.min(names.length,wsUnlockIndex()+1)||(syllabusTutorScores[n]!==undefined)||n<=Math.min(names.length,syllabusCurrent()-1)}
@@ -67,7 +79,7 @@ function waWorkshopMarkup(){
  return '<section class="wa-page"><header class="wa-title"><h2>Workshop</h2><p>Clear each outstanding concept with a 5/5 mastery test.</p></header><div class="wa-stats"><div><small>Topics added</small><strong>'+all.length+'</strong></div><div><small>Cleared</small><strong class="wa-green">'+complete.length+'</strong></div><div><small>Outstanding</small><strong class="wa-gold">'+pending.length+'</strong></div></div><div class="wa-progress-wrap"><span>'+attempts+' mastery attempt'+(attempts===1?'':'s')+'</span><span>'+complete.length+'/'+all.length+' cleared</span><progress aria-label="Workshop mastery completion" value="'+complete.length+'" max="'+Math.max(1,all.length)+'"></progress></div><h3>Outstanding</h3>'+(pending.length?'<div class="wa-topic-list">'+pending.map(k=>waTopicCard(k,wsQueue.indexOf(k))).join('')+'</div>':'<div class="wa-empty"><span>✓</span><div><strong>Workshop clear</strong><p>No outstanding topics. You’re caught up.</p></div></div>')+wsDeferAction()+'<h3>Completed topics</h3>'+(complete.length?'<div class="wa-topic-list">'+complete.map(waArchiveCard).join('')+'</div>':'<p class="wa-subtle">Completed topics will appear here with their results.</p>')+'<div class="panel wa-add"><h3>Add a difficult class</h3><p>Automatic after two failed app level attempts. For tutor lessons, add a topic manually when it is still unclear.</p>'+(options.length?'<div class="ws-form"><label for="wsSelect">Class to revisit</label><select id="wsSelect">'+options.map(r=>'<option value="'+r.n+'">Class '+r.n+' · '+esc(r.title)+'</option>').join('')+'</select><button onclick="wsAddLevel(document.getElementById(\'wsSelect\').value)">Add to Workshop</button></div>':'<p>All eligible topics are already outstanding.</p>')+'</div></section>';
 }
 function waTopicMasteryMarkup(key){
- const t=waTopic(key);if(!t)return '';if(t.clearedAt)return '<div class="wa-empty"><span>✓</span><div><strong>Mastery cleared</strong><p>Your result is saved in Workshop history.</p></div></div>';
+ const t=waTopic(key);if(!t)return '';if(t.clearedAt)return '<div class="wa-empty"><span>✓</span><div><strong>'+(t.restoredClear?'Previous completion restored':'Mastery cleared')+'</strong><p>'+(t.restoredClear?'Previous status restored without inventing a score.':'Your result is saved in Workshop history.')+'</p></div></div>';
  const last=waLast(t);return '<div class="wa-mastery"><div><h3>Mastery test</h3><p>5 focused questions · 5/5 required · answers revealed at the end.</p><small>'+t.attempts.length+' attempt'+(t.attempts.length===1?'':'s')+(last?' · Latest '+last.score+'/5':'')+'</small></div><button class="primary" onclick="waStartMastery()">Start mastery test →</button>'+(t.attempts.length?'<details class="wa-attempt-history"><summary>Attempt history</summary>'+t.attempts.slice().reverse().map(a=>'<div class="wa-history-line"><span>'+esc(waShortDate(a.at))+'</span><strong>'+a.score+'/5</strong></div>').join('')+'</details>':'')+'</div>';
 }
 function waQId(q){return q[0]+'|'+q[1]}
@@ -123,13 +135,13 @@ function waFinishMastery(){
  {
    const record={id:r.id,at:new Date().toISOString(),score,total:5};t.attempts.push(record);
    for(let i=0;i<r.questions.length;i++){const q=r.questions[i],ok=r.answers[i];waMarkWeak(t,q.id,ok);if(q.source)recordReview(q.source,ok)}
-   if(passing){t.clearedAt=record.at;wsQueue=wsQueue.filter(k=>k!==r.key);const levels=r.key==='gradient'?[12,17]:[Number(r.key.slice(6))];for(const n of levels)wsFailures[n]=0;writeStore('parvis-workshop-fails-v1',wsFailures)}
+   if(passing){t.clearedAt=record.at;delete t.restoredClear;wsQueue=wsQueue.filter(k=>k!==r.key);const levels=r.key==='gradient'?[12,17]:[Number(r.key.slice(6))];for(const n of levels)wsFailures[n]=0;writeStore('parvis-workshop-fails-v1',wsFailures)}
    waSave();
  }
  const cleared=!!t.clearedAt;
  app.innerHTML='<section class="panel wa-master-result"><small>'+esc(r.title)+' · Mastery assessment</small><h2>'+(cleared?'Topic cleared':'Keep it in Workshop')+'</h2><p class="ws-result">'+score+'/5</p><p>'+(cleared?'You earned 100% mastery. Your reminder is cleared and this result is archived.':'You need 5/5 to clear this topic. Missed questions will be prioritised next time.')+'</p>'+r.questions.map((q,i)=>'<div class="wa-answer-review"><strong>'+(r.answers[i]?'✓':'✕')+' '+(i+1)+'. '+esc(q.prompt)+'</strong><p>Correct: '+esc(q.opts[q.correct])+'</p><p>'+esc(q.explain)+'</p></div>').join('')+(cleared?'':'<button class="primary" onclick="waStartMastery()">Retry focused test</button>')+'<button onclick="showDashboard(\'workshop\')">Return to Workshop</button></section>';
 }
-function waSyllabusNote(n){const key=wsKeyForLevel(n),t=waTopic(key);if(!t)return '';if(t.clearedAt)return '<div class="sy-result"><span>Workshop '+(key==='gradient'?'combined topic':'mastery')+' · 5/5 · '+esc(waShortDate(t.clearedAt))+'</span><span class="sy-grade excellent">Cleared · 100%</span></div>';return '<div class="sy-result"><span>Workshop · outstanding</span><span class="sy-grade fair">Review required</span></div>'}
+function waSyllabusNote(n){const key=wsKeyForLevel(n),t=waTopic(key);if(!t)return '';if(t.clearedAt&&t.restoredClear)return '<div class="sy-result"><span>Workshop · previous completion restored</span><span class="sy-grade excellent">Cleared</span></div>';if(t.clearedAt)return '<div class="sy-result"><span>Workshop '+(key==='gradient'?'combined topic':'mastery')+' · 5/5 · '+esc(waShortDate(t.clearedAt))+'</span><span class="sy-grade excellent">Cleared · 100%</span></div>';return '<div class="sy-result"><span>Workshop · outstanding</span><span class="sy-grade fair">Review required</span></div>'}
 const waStyle=document.createElement('style');
 waStyle.textContent=`
 .wa-reminder{display:flex!important;align-items:center;gap:10px!important;text-align:left;padding:10px 13px!important;min-height:47px!important;margin:0!important;border:1px solid rgba(199,161,102,.37)!important;border-radius:12px!important;background:rgba(185,149,92,.075)!important;box-shadow:none!important;width:100%!important;animation:waAppear .3s ease}
