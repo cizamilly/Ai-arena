@@ -5,7 +5,8 @@ const syllabusTutorScores = Object.freeze({
   20:{score:2,total:5,date:"2026-12-23"},
   21:{score:5,total:5,date:"2026-12-25"},
   22:{score:5,total:5,date:"2026-12-27"},
-  23:{score:3,total:5,date:"2026-12-31"}
+  23:{score:5,total:5,date:"2027-01-01",firstAttempt:{score:3,total:5,date:"2026-12-31"}},
+  24:{score:5,total:5,date:"2027-01-02"}
 });
 const syllabusReviews = Object.freeze([
   {title:"Gradient mastery",score:3,total:5,date:"2026-12-20",note:"Revisit gradients and the chain rule (Classes 12 and 17)."},
@@ -32,6 +33,7 @@ function syllabusRow(row){
  const n=row.n,t=syllabusTutorScores[n],local=syllabusLocal(n),appDone=syllabusAppComplete(n),done=syllabusComplete(n),deferred=!!wsDeferred[n],available=n<=names.length;
  const state=done?'Class complete':deferred?'Review later':n===syllabusCurrent()?'In progress':t||local?'Review required':available?'Not confirmed':'Planned';
  const detail=[];
+ if(t?.firstAttempt)detail.push('<div class="sy-result"><span>First tutor attempt · '+t.firstAttempt.score+'/'+t.firstAttempt.total+' · '+t.firstAttempt.date+'</span>'+syllabusGradeBadge(Math.round(100*t.firstAttempt.score/t.firstAttempt.total))+'</div>');
  if(t)detail.push('<div class="sy-result"><span>Tutor assessment · '+t.score+'/'+t.total+' · '+t.date+'</span>'+syllabusGradeBadge(syllabusTutorPercent(n))+'</div>');
  if(local)detail.push('<div class="sy-result"><span>App quiz · best of '+local.attempts+' attempt'+(local.attempts===1?'':'s')+'</span>'+syllabusGradeBadge(local.best)+'</div>');
  else if(appDone)detail.push('<div class="sy-result"><span>App level passed · exact grade not saved</span></div>');
